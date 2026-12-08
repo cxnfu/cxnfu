@@ -121,13 +121,8 @@ async function loadProjects() {
             grid.appendChild(card);
         });
 
-        // Setup parallax for newly created cards
-        setupParallaxForCards();
-
-        // Re-observar el scroll-reveal: el IntersectionObserver inicial corrió
-        // en DOMContentLoaded, ANTES de que estas .reveal existieran, y quedó
-        // sin objetivos. Sin esto las tarjetas jamás recibirían .active y
-        // seguirían en opacity: 0 (clicables pero invisibles).
+        // Re-observar el scroll-reveal de elementos estáticos del HTML
+        // (las tarjetas ya no usan .reveal: son siempre visibles).
         setupScrollReveal();
 
     } catch (error) {
@@ -176,26 +171,6 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
-}
-
-function setupParallaxForCards() {
-    // Now query for cards that exist
-    const projectCards = document.querySelectorAll('#projects-grid .project-card');
-    
-    window.addEventListener('scroll', () => {
-        const scrolled = window.scrollY;
-        
-        projectCards.forEach((card) => {
-            if (scrolled < 1200 && card.classList.contains('reveal')) {
-                const cardTop = card.getBoundingClientRect().top + scrolled;
-                if (cardTop > 600 && cardTop < 1400) {
-                    card.style.transform = `translateY(${(cardTop - 800) * 0.2}px)`;
-                } else {
-                    card.style.transform = 'none';
-                }
-            }
-        });
-    });
 }
 
 function setupScrollReveal() {
