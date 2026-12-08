@@ -6,6 +6,15 @@
     <title>cxnfu | akaconfused</title>
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Aplica el tema guardado ANTES del primer render (evita flash) -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('cxnfu-theme') || 'auto';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { document.documentElement.setAttribute('data-theme', 'auto'); }
+        })();
+    </script>
 </head>
 <body>
     <!-- Navigation -->

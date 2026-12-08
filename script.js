@@ -17,20 +17,15 @@
         applyTheme(savedTheme);
     }
     
+    // Aplica el tema fijando data-theme en <html>. CSS es quien pinta los
+    // colores: "light" y "dark" son fijos, "auto" se resuelve con una
+    // @media (prefers-color-scheme) en styles.css, así que seguir el sistema
+    // no depende de JS y no hay flash.
     function applyTheme(theme) {
         const root = document.documentElement;
-        const isDarkMode = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        
-        if (isDarkMode) {
-            root.setAttribute('data-theme', 'dark');
-            localStorage.setItem(THEME_KEY, 'dark');
-        } else if (theme === 'auto') {
-            root.removeAttribute('data-theme');
-            localStorage.setItem(THEME_KEY, 'auto');
-        } else {
-            root.setAttribute('data-theme', theme);
-            localStorage.setItem(THEME_KEY, theme);
-        }
+        if (!theme) theme = 'auto';
+        root.setAttribute('data-theme', theme);
+        localStorage.setItem(THEME_KEY, theme);
     }
     
     // Theme toggle button
@@ -48,12 +43,12 @@
         });
     }
     
-    // Listen for system theme changes (when in auto mode)
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        const currentTheme = localStorage.getItem(THEME_KEY);
-        if (currentTheme === 'auto') {
-            applyTheme(e.matches ? 'dark' : 'light');
-        }
+    // Cambios de tema del sistema: en modo "auto" la @media de CSS ya
+    // recolorea la página sola (en vivo), así que aquí solo se re-aplica
+    // para mantener persistencia; en light/dark fijo no hacemos nada.
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        const currentTheme = localStorage.getItem(THEME_KEY) || 'auto';
+        if (currentTheme === 'auto') applyTheme('auto');
     });
     
     // Initialize on load
@@ -146,7 +141,11 @@ async function loadProjects() {
 
 function createProjectCard(repo) {
     const card = document.createElement('article');
-    card.className = 'project-card reveal';
+    // NOTE: sin la clase "reveal". Las tarjetas se muestran siempre (su
+    // animación fadeInUp termina en opacity:1 y se mantiene). Si las
+    // forzamos a opacity:0 hasta que el observer las active, quedan
+    // "clicables pero invisibles" si el observer no llega a disparearlas.
+    card.className = 'project-card';
     
     // Format description (GitHub API returns markdown)
     let description = repo.description || '';
