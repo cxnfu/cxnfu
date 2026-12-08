@@ -492,10 +492,22 @@ body {
     }
 }
 
+/* Entrada de las tarjetas de proyectos: SOLO opacidad.
+   No usamos transform, porque las .project-card son ítems de un CSS Grid:
+   un translateY durante la entrada las desplazaba y las hacía solaparse
+   con la fila de arriba (el "encimado"). Un fundido simple no mueve nada. */
+@keyframes cardFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
 .hero-content,
-.section-title,
-.project-card {
+.section-title {
     animation: fadeInUp 0.6s ease-out backwards;
+}
+
+.project-card {
+    animation: cardFade 0.6s ease-out backwards;
 }
 
 .hero-content { animation-delay: 0.1s; }
