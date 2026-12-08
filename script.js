@@ -129,6 +129,12 @@ async function loadProjects() {
         // Setup parallax for newly created cards
         setupParallaxForCards();
 
+        // Re-observar el scroll-reveal: el IntersectionObserver inicial corrió
+        // en DOMContentLoaded, ANTES de que estas .reveal existieran, y quedó
+        // sin objetivos. Sin esto las tarjetas jamás recibirían .active y
+        // seguirían en opacity: 0 (clicables pero invisibles).
+        setupScrollReveal();
+
     } catch (error) {
         console.error('Error loading projects:', error);
         grid.innerHTML = `
